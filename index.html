@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeneGuard: Real-Time DNA Repair System</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@300;400;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="recurring-theme">👉 From reactive healthcare to preventive biology</div>
+  
+  <!-- Hero Section -->
+  <section class="hero panel">
+    <div class="hero-content">
+      <h1 class="glitch-text" data-text="GeneGuard">GeneGuard</h1>
+      <p class="subtitle">The Future of Preventive Healthcare</p>
+      <div class="typewriter-container">
+        <span class="typewriter">Detect. Repair. Prevent.</span>
+      </div>
+      <button class="cta-btn glowing-btn mt-12">👉 Explore How It Works</button>
+    </div>
+  </section>
+
+  <!-- Problem Section -->
+  <section class="problem panel">
+    <div class="container grid-2">
+      <div class="content block-reveal">
+        <h2>Diseases like cancer start silently.</h2>
+        <p>Genetic mutations accumulate daily in our bodies. Today, healthcare only reacts when it's too late.</p>
+        <div class="highlight-line hidden">
+          👉 We treat diseases after they appear — not when they begin.
+        </div>
+      </div>
+      <div class="visual problem-visual">
+        <div class="glitch-silhouette"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Solution Section -->
+  <section class="solution panel">
+    <div class="holographic-panel">
+      <h2>GeneGuard: The Solution</h2>
+      <ul class="features">
+        <li>Continuous DNA monitoring</li>
+        <li>Real-time mutation detection</li>
+        <li>Instant genetic repair</li>
+      </ul>
+      <div class="custom-dna-container">
+        <div class="dna-backbone">
+          <div class="dna-rung" style="--delay: 0s"></div>
+          <div class="dna-rung" style="--delay: 0.2s"></div>
+          <div class="dna-rung" style="--delay: 0.4s"></div>
+          <div class="dna-rung" style="--delay: 0.6s"></div>
+          <div class="dna-rung" style="--delay: 0.8s"></div>
+          <div class="dna-rung" style="--delay: 1.0s"></div>
+          <div class="dna-rung" style="--delay: 1.2s"></div>
+          <div class="dna-rung" style="--delay: 1.4s"></div>
+          <div class="dna-rung" style="--delay: 1.6s"></div>
+          <div class="dna-rung" style="--delay: 1.8s"></div>
+        </div>
+      </div>
+      <div class="glow-text my-8">
+        👉 Fixing DNA errors like fixing bugs in code.
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works (Horizontal Scroll triggered by GSAP) -->
+  <section class="how-it-works panel">
+    <div class="container overflow-hidden">
+      <h2 class="text-center mb-16 glow-cyan">How It Works</h2>
+      <div class="horizontal-scroll-container">
+        <div class="connection-line-bg">
+          <div class="connection-line-active"></div>
+        </div>
+        <div class="step-card">
+          <i data-lucide="scan-line" class="icon"></i>
+          <h3>Scan</h3>
+          <p>Scan DNA continuously with wearable nanoscale sensors.</p>
+        </div>
+        <div class="step-arrow"><i data-lucide="arrow-right"></i></div>
+        <div class="step-card">
+          <i data-lucide="brain-circuit" class="icon"></i>
+          <h3>Detect</h3>
+          <p>AI detects mutation patterns instantly in the cloud.</p>
+        </div>
+        <div class="step-arrow"><i data-lucide="arrow-right"></i></div>
+        <div class="step-card">
+          <i data-lucide="bot" class="icon"></i>
+          <h3>Deploy</h3>
+          <p>Programmed nanobots are deployed to the targeted cells.</p>
+        </div>
+        <div class="step-arrow"><i data-lucide="arrow-right"></i></div>
+        <div class="step-card">
+          <i data-lucide="scissors" class="icon"></i>
+          <h3>Repair</h3>
+          <p>CRISPR tech seamlessly repairs the broken sequence.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technology Section -->
+  <section class="technology panel">
+    <div class="container">
+      <h2 class="text-center glow-purple">Advanced Technology Dashboard</h2>
+      <div class="tech-grid">
+        <div class="glass-card">
+          <h3>CRISPR Gene Editing</h3>
+          <div class="tech-visual crispr-ui fade-ui"></div>
+        </div>
+        <div class="glass-card">
+          <h3>AI Genomic Analysis</h3>
+          <div class="tech-visual ai-ui data-stream"></div>
+        </div>
+        <div class="glass-card">
+          <h3>Nanorobotics</h3>
+          <div class="tech-visual nano-ui swarm"></div>
+        </div>
+        <div class="glass-card">
+          <h3>Wearable / Implant</h3>
+          <div class="tech-visual implant-ui pulse-ring"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases -->
+  <section class="use-cases panel">
+    <div class="container">
+      <h2 class="text-center">Real-World Impact</h2>
+      <div class="use-case-grid">
+        <div class="use-case-item">
+          <div class="icon-glow"><i data-lucide="activity"></i></div>
+          <h4>Cancer Prevention</h4>
+        </div>
+        <div class="use-case-item">
+          <div class="icon-glow"><i data-lucide="hourglass"></i></div>
+          <h4>Anti-Aging</h4>
+        </div>
+        <div class="use-case-item">
+          <div class="icon-glow"><i data-lucide="dna"></i></div>
+          <h4>Disorder Repair</h4>
+        </div>
+        <div class="use-case-item">
+          <div class="icon-glow"><i data-lucide="hospital"></i></div>
+          <h4>Personalized Health</h4>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impact Section -->
+  <section class="impact panel">
+    <div class="container text-center">
+      <h2>The Global Impact</h2>
+      <div class="counter-grid">
+        <div class="counter-box">
+          <div class="counter-number down">
+            <span>&darr;</span> <span class="counter" data-target="80">0</span>%
+          </div>
+          <p>Healthcare Costs</p>
+        </div>
+        <div class="counter-box">
+          <div class="counter-number up">
+            <span>&uarr;</span> <span class="counter" data-target="150">0</span> Years
+          </div>
+          <p>Avg Life Expectancy</p>
+        </div>
+        <div class="counter-box">
+          <div class="counter-number target">
+            <span class="counter" data-target="100">0</span>%
+          </div>
+          <p>Early Disease Elimination</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ethics & Challenges -->
+  <section class="ethics panel">
+    <div class="container">
+      <h2 class="alert-text">Ethics & Regulatory Framework</h2>
+      <div class="alert-panels">
+        <div class="alert-panel lock">
+          <i data-lucide="lock"></i>
+          <h4>Data Privacy</h4>
+        </div>
+        <div class="alert-panel shield">
+          <i data-lucide="shield-check"></i>
+          <h4>Nanobot Safety</h4>
+        </div>
+        <div class="alert-panel scales">
+          <i data-lucide="scale"></i>
+          <h4>Gene Editing Ethics</h4>
+        </div>
+      </div>
+      <p class="ethics-conclusion my-8">👉 Built with strict ethical and regulatory frameworks.</p>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section class="roadmap panel">
+    <div class="container">
+      <h2 class="text-center glow-cyan">The Road to 2050</h2>
+      <div class="timeline-container relative">
+        <div class="progress-line"></div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="year">2030</div>
+            <div class="desc">CRISPR Advancements</div>
+          </div>
+          <div class="timeline-item">
+            <div class="year">2040</div>
+            <div class="desc">Global Nanobot Integration</div>
+          </div>
+          <div class="timeline-item">
+            <div class="year">2050</div>
+            <div class="desc glow-cyan">Real-Time DNA Repair</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prototype -->
+  <section class="prototype panel">
+    <div class="container grid-2 align-center">
+      <div class="prototype-3d">
+         <!-- CSS 3D object for wearable implant -->
+         <div class="implant-sphere">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+            <div class="core-glow"></div>
+         </div>
+      </div>
+      <div class="prototype-info">
+        <h2>Neural Implant UI</h2>
+        <p>Holographic projection detailing sub-cellular health metrics directly to the user's optical nerve.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="cta panel">
+    <div class="flex-column-center">
+      <h1 class="giant-text glow-purple">Join the Future of Healthcare</h1>
+      <button class="cta-btn pulse-glow mt-12">👉 Explore GeneGuard</button>
+    </div>
+  </section>
+
+  <!-- End of layout -->
+  <script>
+    lucide.createIcons();
+  </script>
+  <script src="main.js"></script>
+</body>
+</html>

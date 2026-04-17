@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaMed AI | Preventive Biological Repair</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #020617;
+    --surface: #1E293B;
+    --azure: #38BDF8;
+    --mint: #2DD4BF;
+    --text: #F1F5F9;
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-data: 'JetBrains Mono', monospace;
+    --font-body: system-ui, -apple-system, sans-serif;
+    --glass: rgba(30, 41, 59, 0.5);
+    --azure-fade: rgba(56, 189, 248, 0.1);
+  }
+
+  /* RESET & BASICS */
+  * { box-sizing: border-box; margin: 0; padding: 0; cursor: none !important; }
+  body {
+    background-color: var(--bg-base);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+  }
+  
+  /* PULSE GRID COMPONENT (Layer 3) */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background-image: 
+      linear-gradient(var(--azure-fade) 1px, transparent 1px),
+      linear-gradient(90deg, var(--azure-fade) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: -3;
+    opacity: 0.3;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    top: 50%; left: 50%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--mint) 0%, transparent 60%);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0);
+    animation: radialPulse 4s infinite cubic-bezier(0.1, 0.8, 0.3, 1);
+    z-index: -2;
+    pointer-events: none;
+  }
+  @keyframes radialPulse {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0.2; }
+    100% { transform: translate(-50%, -50%) scale(5); opacity: 0; }
+  }
+
+  /* CUSTOM CURSOR */
+  .custom-cursor {
+    position: fixed;
+    top: 0; left: 0;
+    width: 20px; height: 20px;
+    border: 1px solid var(--azure);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+    transition: width 0.3s, height 0.3s, border-color 0.3s, background-color 0.3s;
+  }
+  .custom-cursor::after {
+    content: '+';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--azure);
+    font-family: var(--font-data);
+    font-size: 14px;
+    transition: opacity 0.3s;
+  }
+  .custom-cursor.hovering {
+    width: 50px; height: 50px;
+    border-width: 2px;
+    border-color: var(--mint);
+    background-color: rgba(45, 212, 191, 0.1);
+  }
+  .custom-cursor.hovering::after { opacity: 0; }
+
+  /* SCROLL SENSOR */
+  .scroll-progress {
+    position: fixed;
+    top: 0; left: 0; height: 2px; width: 0%;
+    background-color: var(--azure);
+    z-index: 1000;
+  }
+
+  /* ANIMATIONS & UTILS */
+  .fade-up { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+  h1, h2, h3 { font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.02em; }
+  .data-text { font-family: var(--font-data); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem; color: var(--azure); }
+  
+  /* HERO SECTION */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
+  canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  #canvas-dna { z-index: -1; }
+  #canvas-boids { z-index: 0; pointer-events: auto; } /* captures hovers to scatter */
+  
+  .hero-content {
+    position: relative; z-index: 10;
+    max-width: 800px; padding: 2rem;
+  }
+  .hero-tagline {
+    font-size: 4.5rem; line-height: 1.1; margin-bottom: 1.5rem;
+    background: linear-gradient(to right, #ffffff, var(--text));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-subline { font-size: 1.25rem; color: #94A3B8; margin-bottom: 3rem; }
+  
+  /* MAGNETIC BUTTON */
+  .btn-magnetic {
+    display: inline-block; padding: 1.25rem 2.5rem;
+    background: transparent; border: 1px solid var(--azure);
+    color: var(--azure); font-family: var(--font-data); font-size: 1rem;
+    position: relative; transition: color 0.3s;
+    background: rgba(56, 189, 248, 0.05); backdrop-filter: blur(4px);
+  }
+  .btn-magnetic:hover { color: #fff; background: var(--azure); border-color: var(--azure); box-shadow: 0 0 20px rgba(56, 189, 248, 0.4); }
+
+  /* LOGO HEADER */
+  header {
+    position: absolute; top: 0; left: 0; width: 100%; padding: 2rem;
+    display: flex; justify-content: space-between; align-items: center; z-index: 20;
+  }
+  .logo { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; }
+  .logo svg {
+    width: 24px; height: 24px; stroke: var(--azure); stroke-width: 1.5; fill: none;
+    animation: slow-rotate 10s linear infinite;
+  }
+  @keyframes slow-rotate { to { transform: rotate(360deg); } }
+
+  /* SECTION CONTAINERS */
+  section { padding: 8rem 5%; position: relative; z-index: 10; }
+  .section-header { text-align: center; margin-bottom: 5rem; }
+  .section-header h2 { font-size: 3rem; margin-bottom: 1rem; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+    background: var(--glass); backdrop-filter: blur(12px); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 3rem 5%; text-align: center; margin-top: -1px; z-index: 10; position: relative;
+  }
+  .stat-val { font-family: var(--font-data); font-size: 3rem; font-weight: 700; color: var(--text); }
+  .stat-lbl { color: #94A3B8; font-size: 0.9rem; }
+
+  /* HOW IT WORKS PIPELINE */
+  .pipeline-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;
+    position: relative; max-width: 1200px; margin: 0 auto;
+  }
+  .pipeline-grid::before {
+    content: ''; position: absolute; top: 30px; left: 10%; right: 10%; height: 1px;
+    background: var(--azure-fade); z-index: -1;
+  }
+  .pipeline-step {
+    background: var(--bg-base); padding: 2rem; text-align: center;
+  }
+  .pipeline-icon {
+    width: 60px; height: 60px; margin: 0 auto 2rem;
+    border: 1px solid var(--azure); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-base); transition: transform 0.4s, box-shadow 0.4s;
+  }
+  .pipeline-step:hover .pipeline-icon {
+    transform: scale(1.1); box-shadow: 0 0 15px var(--azure);
+  }
+  .pipeline-step h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+  .pipeline-step p { color: #94A3B8; font-size: 0.95rem; }
+
+  /* BENTO FEATURES */
+  .bento-container {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 250px; gap: 1.5rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .bento-card {
+    background: var(--glass); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05);
+    padding: 2rem; border-radius: 4px; position: relative; overflow: hidden;
+    transition: border-color 0.3s; display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .bento-card::before {
+    content:''; position: absolute; top:0; left:0; width:100%; height:100%;
+    background: radial-gradient(circle at center, rgba(56, 189, 248, 0.1), transparent);
+    opacity: 0; transition: opacity 0.5s; pointer-events: none;
+  }
+  .bento-card:hover { border-color: var(--azure); }
+  .bento-card:hover::before { opacity: 1; }
+  .bento-card h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .bento-card p { color: #94A3B8; font-size: 0.9rem; }
+  .bento-wide { grid-column: span 2; }
+  .bento-tall { grid-row: span 2; }
+
+  /* TESTIMONIALS */
+  .testimonials { background: #03081A; }
+  .test-scroll {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 2rem; padding: 2rem 5%;
+    scrollbar-width: none;
+  }
+  .test-scroll::-webkit-scrollbar { display: none; }
+  .test-card {
+    scroll-snap-align: center;
+    flex: 0 0 400px; background: var(--surface); padding: 3rem 2rem; border-left: 2px solid var(--azure);
+  }
+  .test-quote { font-size: 1.1rem; font-style: italic; margin-bottom: 2rem; }
+  .test-auth { font-family: var(--font-data); color: var(--azure); font-size: 0.9rem; }
+
+  /* CTA FOOOTER */
+  .cta-section {
+    position: relative; text-align: center; padding: 10rem 5%; overflow: hidden;
+    background: linear-gradient(135deg, rgba(2,6,23,1) 0%, rgba(30,41,59,1) 100%);
+  }
+  .cta-section::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, var(--azure-fade) 0%, transparent 50%);
+    animation: rotateGradient 20s linear infinite; pointer-events: none;
+  }
+  @keyframes rotateGradient { to { transform: rotate(360deg); } }
+  .cta-section h2 { font-size: 4rem; margin-bottom: 1rem; }
+  .cta-section p { font-size: 1.25rem; color: #94A3B8; margin-bottom: 3rem; }
+
+  footer { border-top: 1px solid rgba(255,255,255,0.05); padding: 2rem 5%; text-align: center; }
+  footer a { color: #94A3B8; font-family: var(--font-data); font-size: 0.8rem; text-decoration: none; margin: 0 1rem; transition: color 0.3s; }
+  footer a:hover { color: var(--text); }
+
+  @media(max-width: 768px) {
+    .stats-bar, .pipeline-grid, .bento-container { grid-template-columns: 1fr; }
+    .bento-wide, .bento-tall { grid-column: span 1; grid-row: span 1; }
+    .hero-tagline { font-size: 3rem; }
+    .pipeline-grid::before { display: none; }
+    .test-card { flex: 0 0 80vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="custom-cursor" id="cursor"></div>
+<div class="scroll-progress" id="scrollBar"></div>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M4 4c0 4 16 12 16 16M20 4c0 4-16 12-16 16M4 12h16"></path></svg>
+    NovaMed AI
+  </div>
+  <div class="data-text">v.2.0.4 - Active</div>
+</header>
+
+<section class="hero" id="hero">
+  <canvas id="canvas-dna"></canvas>
+  <canvas id="canvas-boids"></canvas>
+  
+  <div class="hero-content">
+    <h1 class="hero-tagline decrypt-text" data-text="Preventive Biology. Perfected.">█████████████████</h1>
+    <p class="hero-subline fade-up">Continuous sub-cellular analysis merging algorithmic precision with biological inevitability.</p>
+    <div class="fade-up" style="transition-delay: 0.2s">
+      <button class="btn-magnetic" data-magnetic>Initiate Systems</button>
+    </div>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div>
+    <div class="stat-val counter" data-target="99.8">0</div>
+    <div class="stat-lbl">Detection Accuracy (%)</div>
+  </div>
+  <div>
+    <div class="stat-val counter" data-target="15000">0</div>
+    <div class="stat-lbl">Nodes Analyzed /s</div>
+  </div>
+  <div>
+    <div class="stat-val counter" data-target="4.2">0</div>
+    <div class="stat-lbl">Latency (ms)</div>
+  </div>
+  <div>
+    <div class="stat-val counter" data-target="0.0">99</div>
+    <div class="stat-lbl">Error Margin (%)</div>
+  </div>
+</div>
+
+<section id="pipeline">
+  <div class="section-header fade-up">
+    <div class="data-text">Phase sequence</div>
+    <h2>Operational Architecture</h2>
+  </div>
+  <div class="pipeline-grid">
+    <div class="pipeline-step fade-up">
+      <div class="pipeline-icon">
+        <svg fill="none" stroke="var(--azure)" viewBox="0 0 24 24" width="24" height="24"><path stroke-width="2" d="M12 2v20m-10-10h20m-15-5l10 10m-10 0l10-10"></path></svg>
+      </div>
+      <h3>Scan</h3>
+      <p>Continuous sub-dermal scanning across billions of cells in real-time.</p>
+    </div>
+    <div class="pipeline-step fade-up" style="transition-delay:0.1s">
+      <div class="pipeline-icon">
+        <svg fill="none" stroke="var(--azure)" viewBox="0 0 24 24" width="24" height="24"><rect stroke-width="2" x="4" y="4" width="16" height="16" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg>
+      </div>
+      <h3>Compute</h3>
+      <p>Quantum-accelerated neural weights process potential mutations.</p>
+    </div>
+    <div class="pipeline-step fade-up" style="transition-delay:0.2s">
+      <div class="pipeline-icon">
+        <svg fill="none" stroke="var(--mint)" viewBox="0 0 24 24" width="24" height="24"><path stroke-width="2" d="M12 2v20M2 12h20"></path><circle cx="12" cy="12" r="8" stroke="var(--mint)"></circle></svg>
+      </div>
+      <h3>Repair</h3>
+      <p>Automated protein transcription overrides biological anomalies.</p>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="section-header fade-up">
+    <div class="data-text">Core Modalities</div>
+    <h2>Engineered for Inevitability</h2>
+  </div>
+  <div class="bento-container">
+    <div class="bento-card bento-wide fade-up">
+      <div class="data-text">SYS.1</div>
+      <h3>Predictive Genomes</h3>
+      <p>Our AI anticipates degenerative decay before the first cell mutates.</p>
+    </div>
+    <div class="bento-card bento-tall fade-up">
+      <div class="data-text">SYS.2</div>
+      <h3>Swarm Logic</h3>
+      <p>Decentralized decision-making utilizing a nanorobotic network running localized instances.</p>
+    </div>
+    <div class="bento-card fade-up">
+      <div class="data-text">SYS.3</div>
+      <h3>Immutable Ledger</h3>
+      <p>Every edit is cryptographically hashed to patient identity.</p>
+    </div>
+    <div class="bento-card fade-up">
+      <div class="data-text">SYS.4</div>
+      <h3>Zero-Latency Overrides</h3>
+      <p>Intervene within milliseconds of tissue trauma.</p>
+    </div>
+    <div class="bento-card bento-wide fade-up">
+      <div class="data-text">SYS.5</div>
+      <h3>CRISPR-X Integration</h3>
+      <p>Frictionless API access to automated enzymatic splicing. No surgeons required.</p>
+    </div>
+  </div>
+</section>
+
+<section class="testimonials">
+  <div class="section-header fade-up">
+    <div class="data-text">Field Reports</div>
+    <h2>Clinical Consensus</h2>
+  </div>
+  <div class="test-scroll">
+    <div class="test-card">
+      <p class="test-quote">"NovaMed's swarm architecture reduces oncological intervention latency from months to milliseconds. The precision is purely mathematical."</p>
+      <div class="test-auth">DR. ELARA VANCE — Chief of Bio-Compute, Synthetica</div>
+    </div>
+    <div class="test-card">
+      <p class="test-quote">"The interface removes human error completely. We simply define the baseline parameters, and the system enforces biological compliance."</p>
+      <div class="test-auth">DR. JULIAN ROTH — Genomic Systems Director</div>
+    </div>
+    <div class="test-card">
+      <p class="test-quote">"I have not prescribed a reactive treatment in two years. Gene editing has functionally become a background OS process."</p>
+      <div class="test-auth">DR. SARAH LIN — Attending, Neo-Care Institute</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2 class="fade-up">Deploy the Future.</h2>
+  <p class="fade-up" style="transition-delay:0.1s">Integration takes 14 days. Extends potential lifespan indefinitely.</p>
+  <button class="btn-magnetic fade-up" data-magnetic style="transition-delay:0.2s">Access Developer Portal</button>
+</section>
+
+<footer>
+  <a href="#">SYSTEM STATUS</a>
+  <a href="#">FRAMEWORKS</a>
+  <a href="#">SECURITY</a>
+  <a href="#">ETHICS BOARD</a>
+</footer>
+
+<script>
+// ==========================================
+// UTILITY & UI INTERACTIONS
+// ==========================================
+
+// Custom Cursor Tracking
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+
+// Hover effect for interactive elements (Buttons, Cards)
+document.querySelectorAll('button, a, .bento-card, .pipeline-step').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+});
+
+// Magnetic Buttons
+document.querySelectorAll('[data-magnetic]').forEach(btn => {
+  btn.addEventListener('mousemove', function(e) {
+    const rect = this.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    this.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+  });
+  btn.addEventListener('mouseleave', function() {
+    this.style.transform = `translate(0px, 0px)`;
+  });
+});
+
+// Scroll Progress Bar
+const scrollBar = document.getElementById('scrollBar');
+window.addEventListener('scroll', () => {
+  const scrollTop = document.documentElement.scrollTop;
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  scrollBar.style.width = (scrollTop / maxScroll) * 100 + '%';
+});
+
+// Intersection Observer for Fade-Ups
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// Text Decryption Effect
+const decryptText = document.querySelector('.decrypt-text');
+const originalText = decryptText.getAttribute('data-text');
+const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
+let iterations = 0;
+
+setTimeout(() => {
+  const interval = setInterval(() => {
+    decryptText.innerText = originalText.split('').map((letter, index) => {
+      if(index < iterations) return originalText[index];
+      return characters[Math.floor(Math.random() * characters.length)];
+    }).join('');
+    
+    if(iterations >= originalText.length) clearInterval(interval);
+    iterations += 1/3; // Speed of deciphering
+  }, 30);
+}, 500);
+
+// Counter Animation Observer
+let countersFired = false;
+const statsSection = document.querySelector('.stats-bar');
+const statObserver = new IntersectionObserver(entries => {
+  if(entries[0].isIntersecting && !countersFired) {
+    countersFired = true;
+    document.querySelectorAll('.counter').forEach(counter => {
+      const target = parseFloat(counter.getAttribute('data-target'));
+      const duration = 2000;
+      let start = 0;
+      const stepTime = Math.abs(Math.floor(duration / 60));
+      const step = target / (duration / stepTime);
+
+      const timer = setInterval(() => {
+        start += step;
+        if ((step > 0 && start >= target) || (step < 0 && start <= target)) {
+          counter.innerHTML = target.toString().includes('.') ? target.toFixed(1) : Math.floor(target);
+          clearInterval(timer);
+        } else {
+          counter.innerHTML = target.toString().includes('.') ? start.toFixed(1) : Math.floor(start);
+        }
+      }, stepTime);
+    });
+  }
+});
+statObserver.observe(statsSection);
+
+
+// ==========================================
+// CANVAS LAYER 1: DNA HELIX MATH PROJECTION
+// ==========================================
+const cDna = document.getElementById('canvas-dna');
+const ctxDna = cDna.getContext('2d');
+let w, h;
+
+function resizeDna() {
+  w = cDna.width = window.innerWidth * window.devicePixelRatio;
+  h = cDna.height = document.getElementById('hero').offsetHeight * window.devicePixelRatio;
+  cDna.style.width = window.innerWidth + 'px';
+  cDna.style.height = document.getElementById('hero').offsetHeight + 'px';
+  ctxDna.scale(window.devicePixelRatio, window.devicePixelRatio);
+}
+window.addEventListener('resize', resizeDna);
+resizeDna();
+
+let dTime = 0;
+function drawDNA() {
+  ctxDna.clearRect(0, 0, w, h);
+  const cx = window.innerWidth / 2;
+  const cy = document.getElementById('hero').offsetHeight / 2;
+  const count = 40;
+  const radius = 50;
+  const spacing = 20;
+
+  dTime += 0.02;
+
+  // Render back to front to simulate depth slightly
+  for (let i = -count; i < count; i++) {
+    const y = cy + i * spacing;
+    const angle = i * 0.2 + dTime;
+    
+    // Project 3D orbit onto 2D
+    const x1 = cx + Math.cos(angle) * radius;
+    const z1 = Math.sin(angle) * radius;
+    
+    const x2 = cx + Math.cos(angle + Math.PI) * radius;
+    const z2 = Math.sin(angle + Math.PI) * radius;
+
+    // Scale dots based on depth (z)
+    const s1 = (z1 + radius + 10) / (radius*2 + 10) * 1.5;
+    const s2 = (z2 + radius + 10) / (radius*2 + 10) * 1.5;
+
+    // Draw connection line
+    ctxDna.beginPath();
+    ctxDna.moveTo(x1, y);
+    ctxDna.lineTo(x2, y);
+    ctxDna.strokeStyle = `rgba(56, 189, 248, 0.1)`; // azure faint
+    ctxDna.lineWidth = 1;
+    ctxDna.stroke();
+
+    // Draw base pairs
+    ctxDna.beginPath(); ctxDna.arc(x1, y, s1 * 2, 0, Math.PI*2); ctxDna.fillStyle = `rgba(45, 212, 191, ${0.2 + s1*0.3})`; ctxDna.fill(); // Mint
+    ctxDna.beginPath(); ctxDna.arc(x2, y, s2 * 2, 0, Math.PI*2); ctxDna.fillStyle = `rgba(45, 212, 191, ${0.2 + s2*0.3})`; ctxDna.fill();
+  }
+}
+
+
+// ==========================================
+// CANVAS LAYER 2: BOIDS (NANOBOT SWARM)
+// ==========================================
+const cBoids = document.getElementById('canvas-boids');
+const ctxBoids = cBoids.getContext('2d');
+
+function resizeBoids() {
+  cBoids.width = window.innerWidth * window.devicePixelRatio;
+  cBoids.height = document.getElementById('hero').offsetHeight * window.devicePixelRatio;
+  cBoids.style.width = window.innerWidth + 'px';
+  cBoids.style.height = document.getElementById('hero').offsetHeight + 'px';
+  ctxBoids.scale(window.devicePixelRatio, window.devicePixelRatio);
+}
+window.addEventListener('resize', resizeBoids);
+resizeBoids();
+
+const boids = [];
+const numBoids = 50;
+
+class Boid {
+  constructor() {
+    this.x = Math.random() * window.innerWidth;
+    this.y = Math.random() * document.getElementById('hero').offsetHeight;
+    this.vx = (Math.random() - 0.5) * 2;
+    this.vy = (Math.random() - 0.5) * 2;
+  }
+  
+  update() {
+    // Mouse Repulsion (Scatter)
+    const heroRect = document.getElementById('hero').getBoundingClientRect();
+    const mx = cursor.getBoundingClientRect().left;
+    const my = cursor.getBoundingClientRect().top;
+    
+    // Only scatter if mouse is in hero section
+    if (my < heroRect.height) {
+      const dx = this.x - mx;
+      const dy = this.y - my;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 150) {
+        this.vx += (dx / dist) * 0.5;
+        this.vy += (dy / dist) * 0.5;
+      }
+    }
+
+    // Tend towards center slightly to maintain swarm focus
+    const cenX = window.innerWidth / 2;
+    const cenY = document.getElementById('hero').offsetHeight / 2;
+    this.vx += (cenX - this.x) * 0.0001;
+    this.vy += (cenY - this.y) * 0.0001;
+
+    // Apply Velocity
+    this.x += this.vx;
+    this.y += this.vy;
+
+    // Speed limits & Friction
+    const speed = Math.sqrt(this.vx*this.vx + this.vy*this.vy);
+    if(speed > 2) {
+      this.vx = (this.vx/speed) * 2;
+      this.vy = (this.vy/speed) * 2;
+    }
+
+    // Wrap around screen
+    if(this.x < 0) this.x = window.innerWidth;
+    if(this.x > window.innerWidth) this.x = 0;
+    if(this.y < 0) this.y = document.getElementById('hero').offsetHeight;
+    if(this.y > document.getElementById('hero').offsetHeight) this.y = 0;
+  }
+
+  draw() {
+    ctxBoids.save();
+    ctxBoids.translate(this.x, this.y);
+    const angle = Math.atan2(this.vy, this.vx);
+    ctxBoids.rotate(angle);
+
+    // Draw Hexagon for Nanobot
+    ctxBoids.beginPath();
+    for (let i = 0; i < 6; i++) {
+      ctxBoids.lineTo(3 * Math.cos(i * Math.PI / 3), 3 * Math.sin(i * Math.PI / 3));
+    }
+    ctxBoids.closePath();
+    
+    // Occasional mint pulse
+    const isPulsing = Math.random() > 0.99;
+    ctxBoids.fillStyle = isPulsing ? 'rgba(45, 212, 191, 0.8)' : 'rgba(56, 189, 248, 0.4)';
+    ctxBoids.fill();
+    ctxBoids.restore();
+  }
+}
+
+for(let i=0; i<numBoids; i++) boids.push(new Boid());
+
+function animateCanvasLayers() {
+  drawDNA();
+  
+  // Fade boids canvas slowly for trail effect
+  ctxBoids.fillStyle = 'rgba(2, 6, 23, 0.2)'; // Base background color
+  ctxBoids.fillRect(0, 0, window.innerWidth, document.getElementById('hero').offsetHeight);
+  
+  boids.forEach(b => {
+    b.update();
+    b.draw();
+  });
+
+  requestAnimationFrame(animateCanvasLayers);
+}
+// Start Loop
+requestAnimationFrame(animateCanvasLayers);
+
+</script>
+</body>
+</html>
